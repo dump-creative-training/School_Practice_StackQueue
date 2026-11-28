@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -9,6 +10,7 @@ namespace Prac2
         [SerializeField] private ToastUI toastUI;
         [SerializeField] private SelectButton[] buttons;
         private CancellationTokenSource cts;
+        private Queue<string> messageQueue = new Queue<string>();
 
         private void Start()
         {
@@ -27,15 +29,21 @@ namespace Prac2
         private void Select(string message)
         {
             string displayText = message + " is Selected";
-            _ = ShowMessageAsync(displayText);
+            bool shouldPlay = messageQueue.Count == 0;
+            messageQueue.Enqueue(displayText);
+            if (!shouldPlay) return;
+            _ = ShowMessageAsync();
         }
 
-        private async Task ShowMessageAsync(string displayText)
+        private async Task ShowMessageAsync()
         {
+            if (messageQueue.Count == 0) return;
             cts?.Cancel();
             cts?.Dispose();
             cts = new CancellationTokenSource();
-            await toastUI.ShowMessageAsync(displayText, cts.Token);
+            await toastUI.ShowMessageAsync(messageQueue.Peek(), cts.Token);
+            messageQueue.Dequeue();
+            _ = ShowMessageAsync();
         }
 
         private void OnDestroy()

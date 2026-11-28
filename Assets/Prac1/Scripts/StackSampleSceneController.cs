@@ -9,12 +9,14 @@ namespace Prac1
         private const int Row = 9;
         private const int Column = 16;
         private const float ButtonSize = 100;
+        private readonly Vector2Int NoneSelectIndex = new Vector2Int(-1, -1);
 
         [SerializeField] private SelectButton selectButtonPrefab;
         [SerializeField] private Transform buttonParent;
         [SerializeField] private Button backButton;
 
         private Stack<Vector2Int> indexStack = new Stack<Vector2Int>();
+        private Vector2Int currentSelectIndex;
 
         private SelectButton[,] allButtons;
 
@@ -25,6 +27,7 @@ namespace Prac1
                 backButton.onClick.AddListener(Back);
                 backButton.interactable = false;
             }
+            currentSelectIndex = NoneSelectIndex;
 
             allButtons = new SelectButton[Column, Row];
 
@@ -37,14 +40,15 @@ namespace Prac1
                     button.Initialize(position);
                     allButtons[i, j] = button;
                     Vector2Int index = new Vector2Int(i, j);
-                    button.OnSelect += () => SelectButton(index);
+                    button.OnSelect += () => SelectButton(index, true);
                 }
             }
         }
 
-        private void SelectButton(Vector2Int selectIndex)
+        private void SelectButton(Vector2Int selectIndex, bool pushStack)
         {
-            indexStack.Push(selectIndex);
+            if (pushStack) indexStack.Push(currentSelectIndex);
+            currentSelectIndex = selectIndex;
             for (int i = 0; i < Column; i++)
             {
                 for (int j = 0; j < Row; j++)
@@ -54,11 +58,13 @@ namespace Prac1
                     allButtons[i, j].SetIsSelected(isSelect);
                 }
             }
+            backButton.interactable = indexStack.Count > 0;
         }
 
         private void Back()
         {
-
+            if (indexStack.Count == 0) return;
+            SelectButton(indexStack.Pop(), false);
         }
     }
 }

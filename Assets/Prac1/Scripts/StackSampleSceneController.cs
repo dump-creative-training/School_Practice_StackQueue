@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,8 @@ namespace Prac1
         [SerializeField] private SelectButton selectButtonPrefab;
         [SerializeField] private Transform buttonParent;
         [SerializeField] private Button backButton;
+
+        private Stack<Vector2Int> indexStack = new Stack<Vector2Int>();
 
         private SelectButton[,] allButtons;
 
@@ -41,6 +44,7 @@ namespace Prac1
 
         private void SelectButton(Vector2Int selectIndex)
         {
+            indexStack.Push(selectIndex);
             for (int i = 0; i < Column; i++)
             {
                 for (int j = 0; j < Row; j++)
